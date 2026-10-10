@@ -94,6 +94,27 @@ npm --prefix workbench run build
 
 Live acceptance checks use a real Plasticity session and can mutate a document. Read the corresponding acceptance guide and explicitly select a disposable test document before running them; they are not part of the default test suite.
 
+### Живой регрессионный стенд
+
+Стенд запускает отдельный экземпляр Plasticity с временным профилем и гоняет проверки через настоящий MCP-сервер. Ваше окно Plasticity и его документ он не трогает; если основной процесс Plasticity исчезнет во время прогона, стенд выведет предупреждение.
+
+```sh
+npm run test:live                       # быстрый уровень: 20 ключевых проверок, несколько секунд
+npm run test:live:full                  # все scripts/verify-*-live.ts, долго
+npm run test:live -- --only box-primitive,fillet-chamfer
+npm run test:live -- --update-baseline  # принять текущий прогон как эталон
+```
+
+Результаты лежат в `live-runs/<время>-<уровень>/`: `report.md` (таблица и изменения с прошлого эталона), `report.json`, `checks/<проверка>/` (файлы и логи), `instance.log`. Эталон — `live-runs/baseline-<уровень>.json`; он обновляется только вручную и только для прогона без ошибок.
+
+Коды возврата: `0` — всё прошло и нет регрессий; `1` — есть падения, регрессии или прогон прерван; `2` — стенд не смог запуститься.
+
+Что важно знать про Plasticity:
+
+- новый экземпляр открывает стартовый или последний несохранённый документ из общих настроек `~/.plasticity`; стенд очищает его только в своём временном экземпляре;
+- проверки работают во временной папке, а их файлы потом копируются в `live-runs/`;
+- временный экземпляр завершается сразу (SIGKILL): иначе Plasticity остаётся висеть с диалогом «сохранить перед закрытием?», а такой зависший экземпляр ломает экспорт STEP в следующем.
+
 ## Safety and scope
 
 - Mutations are serialized and checked against the current document revision; stale references are rejected.
