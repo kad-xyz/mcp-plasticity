@@ -1,0 +1,17 @@
+node_modules/
+__pycache__/
+dist/
+coverage/
+.superpowers/
+.plasticity-mcp/
+.plasticity-workbench/
+test-results/
+playwright-report/
+*.log
+.DS_Store
+.serena/
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
